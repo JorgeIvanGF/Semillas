@@ -2,7 +2,7 @@
   "id": "FEAT-005",
   "type": "fix",
   "description": "Address v2 code review: add error handling to FichaCarteraSection and ConsolidadoIngresosSection (matching PreciosSection pattern)",
-  "status": "in_progress",
+  "status": "completed",
   "steps": [
     "FichaCarteraSection.tsx: Add const [error, setError] = useState<string | null>(null) state",
     "FichaCarteraSection.tsx: Destructure { data, error: err } in cargar() and cargarFicha(), call setError(err.message) on failure",
@@ -20,5 +20,5 @@
     "Read both modified files and verify error handling is consistent with PreciosSection pattern"
   ],
   "blocked_reason": null,
-  "findings": null
+  "findings": "Both files updated to destructure { data, error: err } from Supabase responses and call setError(err.message) on failure. Error banners rendered with rounded-xl bg-red-50 text-red-700 styling. npm registry blocked so verification done by code review. No build/test commands available."
 }
