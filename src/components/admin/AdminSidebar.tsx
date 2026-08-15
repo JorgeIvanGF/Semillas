@@ -8,9 +8,12 @@ import {
   CalendarDays,
   Sprout,
   LogOut,
+  Settings,
+  FileText,
+  BarChart3,
 } from 'lucide-react';
 
-export type SeccionAdmin = 'dashboard' | 'estudiantes' | 'cartera' | 'materiales';
+export type SeccionAdmin = 'dashboard' | 'estudiantes' | 'cartera' | 'materiales' | 'precios' | 'ficha_cartera' | 'consolidado';
 
 interface NavItem {
   id: SeccionAdmin | string;
@@ -24,6 +27,9 @@ const ITEMS_ACTIVOS: NavItem[] = [
   { id: 'estudiantes', label: 'Estudiantes', icon: Users, disponible: true },
   { id: 'cartera', label: 'Cartera & Pagos', icon: Wallet, disponible: true },
   { id: 'materiales', label: 'Materiales', icon: Package, disponible: true },
+  { id: 'precios', label: 'Precios', icon: Settings, disponible: true },
+  { id: 'ficha_cartera', label: 'Ficha de Cartera', icon: FileText, disponible: true },
+  { id: 'consolidado', label: 'Consolidado Ingresos', icon: BarChart3, disponible: true },
 ];
 
 // --- Escalabilidad futura ---------------------------------------------

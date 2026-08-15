@@ -61,7 +61,7 @@ export interface Estudiante {
   acudiente?: Perfil;
 }
 
-export type TipoConcepto = 'unico' | 'mensual' | 'opcional';
+export type TipoConcepto = 'unico' | 'mensual' | 'opcional' | 'extracurricular';
 
 export interface ConceptoCobro {
   id: string;
@@ -134,6 +134,14 @@ export interface MaterialEntrega {
   entregado: boolean;
   fecha_entrega: string | null;
   material?: Material;
+}
+
+export interface PrecioHistorial {
+  id: string;
+  concepto_id: string;
+  monto: number;
+  vigente_desde: string;
+  created_at: string;
 }
 
 // =====================================================================
