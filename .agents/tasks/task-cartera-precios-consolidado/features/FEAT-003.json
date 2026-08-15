@@ -1,0 +1,29 @@
+{
+  "id": "FEAT-003",
+  "type": "feat",
+  "description": "Replace ParentPortal MOCK data with real Supabase queries. Show the same Ficha de Cartera information for the logged-in parent's children: all charges, paid/partial/pending, organized by date, plus payment history.",
+  "status": "completed",
+  "steps": [
+    "Rewrite src/pages/ParentPortal.tsx to replace all MOCK data (HIJOS_MOCK, CARGOS_MOCK, MATERIALES_MOCK, ENTREGADOS_OFICIAL_MOCK) with real Supabase queries: (a) query estudiantes: supabase.from('estudiantes').select('*, grado:grados(*)').eq('activo', true) - RLS filters by acudiente_id automatically, (b) query charges for selected student: supabase.from('vw_cargos_saldo').select('*, concepto:conceptos_cobro(*), abonos(*)').eq('estudiante_id', selectedId).order('fecha_vencimiento', {ascending: false}), (c) query materiales: supabase.from('materiales').select('*').eq('grado_id', student.grado_id), (d) query entregas: supabase.from('materiales_entregas').select('*').eq('estudiante_id', selectedId)",
+    "Add a comprehensive billing section (Ficha de Cartera for parents) that shows ALL charges for the selected child organized by date/period: (a) pendientes section showing charges with saldo > 0 (pendiente, parcial, en_mora), (b) historial section showing paid charges with abono details (fecha_abono, metodo_pago), (c) summary totals: total cobrado, total abonado, total pendiente",
+    "Keep the existing UI structure and styling (header with blue-900 bg, student selector dropdown, card-based layout) but feed it real data",
+    "Add loading states (cargando boolean, 'Cargando...' text) and error states (error string, red bg rounded box) following admin section patterns",
+    "Update MaterialesChecklist integration to pass real data: materiales from DB query, entregadosOficial from materiales_entregas where entregado=true",
+    "Import useAuth to get current user, use useEffect + useCallback for data fetching, useState for local state - matching patterns in CarteraSection.tsx"
+  ],
+  "acceptance_criteria": [
+    "ParentPortal.tsx has zero MOCK data arrays - all removed",
+    "Students loaded via supabase query (RLS handles acudiente filtering)",
+    "Charges loaded from vw_cargos_saldo with concepto and abonos joins",
+    "All charges shown organized by date with clear pendientes vs historial separation",
+    "Total pendiente, total abonado calculated from real query results",
+    "Materials checklist uses real data from materiales and materiales_entregas",
+    "Loading and error states present",
+    "Imports are consistent - uses useAuth, supabase, formatCOP, formatFecha, etc."
+  ],
+  "verification": [
+    "Read ParentPortal.tsx and confirm no MOCK data remains and all queries use supabase client correctly"
+  ],
+  "blocked_reason": null,
+  "findings": "Successfully replaced all MOCK data with real Supabase queries. Added Ficha de Cartera section with charges grouped by period and summary metrics (total cobrado, total abonado, saldo pendiente). npm registry blocked so no build/typecheck was run - verification done by code review confirming type consistency, correct imports, and pattern adherence matching CarteraSection.tsx. CalendarDays icon from lucide-react ^0.400.0 is used for the Ficha de Cartera header."
+}

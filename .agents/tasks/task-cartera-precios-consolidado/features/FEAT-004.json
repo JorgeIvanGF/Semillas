@@ -1,0 +1,27 @@
+{
+  "id": "FEAT-004",
+  "type": "fix",
+  "description": "Address all 6 code review issues: (1) Add error state/feedback for non-atomic extracurricular creation in PreciosSection, (2) Surface Supabase errors in PreciosSection, (3) Remove hijoSeleccionadoId from cargarHijos dependency array in ParentPortal, (4) Add null-safety warning in ConsolidadoIngresosSection for 'Otro' bucket, (5) Add explicit acudiente_id filter in ParentPortal as defense in depth, (6) Use date-based periodo for extracurricular cargos. Additionally, make ParentPortal group by fecha_vencimiento month (consistent with admin FichaCarteraSection) instead of grouping by periodo.",
+  "status": "in_progress",
+  "steps": [
+    "PreciosSection.tsx: Add error state. Surface errors from guardarPrecio, crearExtracurricular, cargarEstudiantes, and cargarExtracurriculares to the user via an error banner.",
+    "PreciosSection.tsx: In crearExtracurricular, use the month from extraFecha (fecha_vencimiento) as the periodo instead of hardcoded 'anual'.",
+    "ParentPortal.tsx: Remove hijoSeleccionadoId from cargarHijos useCallback dependency array.",
+    "ParentPortal.tsx: Add explicit .eq('acudiente_id', userId) filter using session from useAuth.",
+    "ParentPortal.tsx: Change Ficha de Cartera grouping from periodo-based to fecha_vencimiento month-based (matching admin FichaCarteraSection logic).",
+    "ConsolidadoIngresosSection.tsx: Add a visible note/warning when items fall into the 'Otro' bucket and log a console warning."
+  ],
+  "acceptance_criteria": [
+    "PreciosSection shows error messages to the user when Supabase operations fail",
+    "Extracurricular cargos use a date-based periodo (yyyy-MM from fecha_vencimiento) not 'anual'",
+    "ParentPortal cargarHijos has no hijoSeleccionadoId in its dependency array",
+    "ParentPortal filters by acudiente_id explicitly using session.user.id",
+    "ParentPortal Ficha de Cartera groups by fecha_vencimiento month, matching admin FichaCarteraSection",
+    "ConsolidadoIngresosSection shows a note when data falls into Otro bucket"
+  ],
+  "verification": [
+    "Read all modified files and verify changes are correct, no unused variables, consistent with strict TS"
+  ],
+  "blocked_reason": null,
+  "findings": null
+}

@@ -11,7 +11,7 @@ import type { Cargo, Estudiante, EstadoVisual, Material, MaterialEntrega } from 
 const PESO_ESTADO: Record<EstadoVisual, number> = { al_dia: 0, pendiente: 1, parcial: 2, en_mora: 3 };
 
 export default function ParentPortal() {
-  const { profile, signOut } = useAuth();
+  const { session, profile, signOut } = useAuth();
 
   // ---- State ----
   const [hijos, setHijos] = useState<Estudiante[]>([]);
@@ -24,14 +24,18 @@ export default function ParentPortal() {
   const [cargandoMateriales, setCargandoMateriales] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // ---- Cargar hijos del acudiente (RLS filtra automaticamente) ----
+  // ---- Cargar hijos del acudiente (explicit acudiente_id filter + RLS) ----
   const cargarHijos = useCallback(async () => {
+    const userId = session?.user?.id;
+    if (!userId) return;
+
     setCargandoHijos(true);
     setError(null);
     const { data, error: err } = await supabase
       .from('estudiantes')
       .select('*, grado:grados(*)')
-      .eq('activo', true);
+      .eq('activo', true)
+      .eq('acudiente_id', userId);
 
     if (err) {
       setError(err.message);
@@ -40,11 +44,11 @@ export default function ParentPortal() {
     }
     const lista = (data as Estudiante[]) ?? [];
     setHijos(lista);
-    if (lista.length > 0 && !hijoSeleccionadoId) {
-      setHijoSeleccionadoId(lista[0].id);
+    if (lista.length > 0) {
+      setHijoSeleccionadoId((prev) => prev ?? lista[0].id);
     }
     setCargandoHijos(false);
-  }, [hijoSeleccionadoId]);
+  }, [session?.user?.id]);
 
   useEffect(() => {
     cargarHijos();
@@ -125,21 +129,27 @@ export default function ParentPortal() {
     [entregas]
   );
 
-  // ---- Cargos agrupados por mes para la Ficha de Cartera ----
+  // ---- Cargos agrupados por mes de fecha_vencimiento para la Ficha de Cartera ----
   const cargosAgrupados = useMemo(() => {
-    const grupos: Record<string, Cargo[]> = {};
+    const mapa = new Map<string, Cargo[]>();
     for (const c of cargos) {
-      const key = c.periodo === 'anual' ? 'anual' : c.periodo;
-      if (!grupos[key]) grupos[key] = [];
-      grupos[key].push(c);
+      const mes = c.fecha_vencimiento.slice(0, 7); // yyyy-MM
+      const arr = mapa.get(mes) ?? [];
+      arr.push(c);
+      mapa.set(mes, arr);
     }
-    // Ordenar keys: anual primero, luego por fecha descendente
-    const keys = Object.keys(grupos).sort((a, b) => {
-      if (a === 'anual') return 1;
-      if (b === 'anual') return -1;
-      return b.localeCompare(a);
-    });
-    return keys.map((key) => ({ periodo: key, cargos: grupos[key] }));
+
+    const meses = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+
+    return Array.from(mapa.entries())
+      .sort((a, b) => b[0].localeCompare(a[0]))
+      .map(([mes, cargosMes]) => {
+        const [anio, m] = mes.split('-');
+        const idx = Number(m) - 1;
+        const mesLabel = meses[idx] ? `${meses[idx]} ${anio}` : mes;
+        return { mes, mesLabel, cargos: cargosMes };
+      });
   }, [cargos]);
 
   // ---- Render ----
@@ -282,7 +292,7 @@ export default function ParentPortal() {
                 <h2 className="font-semibold text-blue-900">Ficha de Cartera</h2>
               </div>
               <p className="text-xs text-slate-500 mb-4">
-                Historial completo de cobros organizado por periodo
+                Historial completo de cobros organizado por mes
               </p>
 
               {cargandoCargos ? (
@@ -307,15 +317,15 @@ export default function ParentPortal() {
                     </div>
                   </div>
 
-                  {/* Cargos agrupados por periodo */}
+                  {/* Cargos agrupados por mes de fecha_vencimiento */}
                   <div className="space-y-4">
-                    {cargosAgrupados.map(({ periodo, cargos: cargosPeriodo }) => (
-                      <div key={periodo}>
+                    {cargosAgrupados.map(({ mes, mesLabel, cargos: cargosMes }) => (
+                      <div key={mes}>
                         <p className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-2">
-                          {periodoLegible(periodo)}
+                          {mesLabel}
                         </p>
                         <div className="divide-y divide-slate-50 rounded-lg border border-slate-100 overflow-hidden">
-                          {cargosPeriodo.map((c) => {
+                          {cargosMes.map((c) => {
                             const saldo = saldoDe(c);
                             return (
                               <div key={c.id} className="flex items-center justify-between px-4 py-3 bg-white">

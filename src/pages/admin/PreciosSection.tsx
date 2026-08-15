@@ -20,6 +20,9 @@ export default function PreciosSection({ conceptos }: PreciosSectionProps) {
   const [historial, setHistorial] = useState<PrecioHistorial[]>([]);
   const [historialVisible, setHistorialVisible] = useState<string | null>(null);
 
+  // -- Estado para errores --
+  const [error, setError] = useState<string | null>(null);
+
   // -- Estado para extracurriculares --
   const [mostrarFormExtra, setMostrarFormExtra] = useState(false);
   const [extraNombre, setExtraNombre] = useState('');
@@ -36,22 +39,30 @@ export default function PreciosSection({ conceptos }: PreciosSectionProps) {
 
   // Cargar estudiantes activos para asignacion de extracurriculares
   const cargarEstudiantes = useCallback(async () => {
-    const { data } = await supabase
+    const { data, error: err } = await supabase
       .from('estudiantes')
       .select('*, grado:grados(*)')
       .eq('activo', true)
       .order('nombre_completo');
-    if (data) setEstudiantes(data as Estudiante[]);
+    if (err) {
+      setError(`Error cargando estudiantes: ${err.message}`);
+    } else {
+      setEstudiantes((data as Estudiante[]) ?? []);
+    }
   }, []);
 
   // Cargar conceptos extracurriculares existentes
   const cargarExtracurriculares = useCallback(async () => {
-    const { data } = await supabase
+    const { data, error: err } = await supabase
       .from('conceptos_cobro')
       .select('*')
       .eq('tipo', 'extracurricular')
       .order('nombre');
-    if (data) setExtracurriculares(data as ConceptoCobro[]);
+    if (err) {
+      setError(`Error cargando extracurriculares: ${err.message}`);
+    } else {
+      setExtracurriculares((data as ConceptoCobro[]) ?? []);
+    }
   }, []);
 
   useEffect(() => {
@@ -74,6 +85,7 @@ export default function PreciosSection({ conceptos }: PreciosSectionProps) {
     const monto = parseFloat(nuevoMonto);
     if (isNaN(monto) || monto <= 0) return;
     setGuardando(true);
+    setError(null);
 
     // Actualizar monto en conceptos_cobro
     const { error: errUpdate } = await supabase
@@ -81,18 +93,26 @@ export default function PreciosSection({ conceptos }: PreciosSectionProps) {
       .update({ monto })
       .eq('id', concepto.id);
 
-    if (!errUpdate) {
-      // Registrar en historial
-      await supabase.from('precio_historial').insert({
-        concepto_id: concepto.id,
-        monto,
-        vigente_desde: new Date().toISOString().slice(0, 10),
-      });
-
-      setConceptosLocales((prev) =>
-        prev.map((c) => (c.id === concepto.id ? { ...c, monto } : c))
-      );
+    if (errUpdate) {
+      setError(`Error actualizando precio: ${errUpdate.message}`);
+      setGuardando(false);
+      return;
     }
+
+    // Registrar en historial
+    const { error: errHistorial } = await supabase.from('precio_historial').insert({
+      concepto_id: concepto.id,
+      monto,
+      vigente_desde: new Date().toISOString().slice(0, 10),
+    });
+
+    if (errHistorial) {
+      setError(`Precio actualizado pero error registrando historial: ${errHistorial.message}`);
+    }
+
+    setConceptosLocales((prev) =>
+      prev.map((c) => (c.id === concepto.id ? { ...c, monto } : c))
+    );
 
     setEditandoId(null);
     setNuevoMonto('');
@@ -105,12 +125,16 @@ export default function PreciosSection({ conceptos }: PreciosSectionProps) {
       setHistorialVisible(null);
       return;
     }
-    const { data } = await supabase
+    const { data, error: err } = await supabase
       .from('precio_historial')
       .select('*')
       .eq('concepto_id', conceptoId)
       .order('vigente_desde', { ascending: false })
       .limit(10);
+    if (err) {
+      setError(`Error cargando historial: ${err.message}`);
+      return;
+    }
     if (data) setHistorial(data as PrecioHistorial[]);
     setHistorialVisible(conceptoId);
   };
@@ -122,6 +146,7 @@ export default function PreciosSection({ conceptos }: PreciosSectionProps) {
     if (isNaN(monto) || monto <= 0) return;
 
     setGuardandoExtra(true);
+    setError(null);
 
     // Crear concepto extracurricular
     const { data: conceptoCreado, error: errConcepto } = await supabase
@@ -131,21 +156,31 @@ export default function PreciosSection({ conceptos }: PreciosSectionProps) {
       .single();
 
     if (errConcepto || !conceptoCreado) {
+      setError(`Error creando concepto extracurricular: ${errConcepto?.message ?? 'Sin datos de respuesta'}`);
       setGuardandoExtra(false);
       return;
     }
 
     // Generar cargos para los estudiantes seleccionados
     if (estudiantesSeleccionados.length > 0) {
+      // Use the month of fecha_vencimiento as periodo (yyyy-MM)
+      const periodoFecha = extraFecha.slice(0, 7);
       const cargos = estudiantesSeleccionados.map((estId) => ({
         estudiante_id: estId,
         concepto_id: conceptoCreado.id,
-        periodo: 'anual',
+        periodo: periodoFecha,
         monto,
         fecha_vencimiento: extraFecha,
         estado: 'pendiente',
       }));
-      await supabase.from('cargos').insert(cargos);
+      const { error: errCargos } = await supabase.from('cargos').insert(cargos);
+
+      if (errCargos) {
+        setError(`Concepto creado pero error generando cargos: ${errCargos.message}. Revise los cargos manualmente.`);
+        setGuardandoExtra(false);
+        cargarExtracurriculares();
+        return;
+      }
     }
 
     // Limpiar formulario
@@ -195,6 +230,16 @@ export default function PreciosSection({ conceptos }: PreciosSectionProps) {
           Establece los precios de Matricula, Pension y Restaurante. Crea cobros extracurriculares.
         </p>
       </div>
+
+      {/* Error banner */}
+      {error && (
+        <div className="rounded-xl bg-red-50 border border-red-200 text-red-700 px-4 py-3 text-sm mb-6 flex items-center justify-between">
+          <span>{error}</span>
+          <button onClick={() => setError(null)} className="text-red-400 hover:text-red-600 ml-3">
+            <X size={16} />
+          </button>
+        </div>
+      )}
 
       {/* --- Precios principales --- */}
       <h2 className="text-lg font-semibold text-blue-900 mb-4">Precios Principales</h2>

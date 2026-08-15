@@ -1,0 +1,33 @@
+{
+  "project_type": "React SPA with Supabase backend (PostgreSQL + Auth + RLS)",
+  "language": "TypeScript + React 19",
+  "build_system": "Vite 5.3 with TypeScript compilation (tsc -b && vite build)",
+  "test_framework": "No test framework configured - validation via tsc typecheck and vite build",
+  "build_command": "cd /projects/sandbox/Semillas && npm run build",
+  "test_command": "cd /projects/sandbox/Semillas && npx tsc --noEmit",
+  "verification_instructions": "Cannot run build/typecheck in sandbox (no npm registry). Verify correctness by reading code for type consistency, correct imports, and adherence to existing patterns. User runs npm install && npm run build locally.",
+  "snapshot_or_generated_files": null,
+  "setup_instructions": "cd /projects/sandbox/Semillas && npm install",
+  "environment_constraints": "INTEGRATIONS_ONLY - npm registry is blocked by squid proxy (403). No node_modules exist. Cannot run npm install, tsc, or vite build. Write code files directly, add recharts to package.json manually. Verify correctness via code review only. User will run npm install locally.",
+  "contribution_requirements": "Follow existing patterns: state-based routing in App.tsx, Tailwind CSS for styling, supabase queries in components, types mirroring DB schema in src/types/index.ts, Spanish UI labels, formatCOP/formatFecha helpers for display.",
+  "key_patterns": "AdminSidebar uses SeccionAdmin type for navigation. AdminDashboard renders sections based on seccionActiva state. useCatalogos hook loads grados/conceptos. CarteraSection reads from vw_cargos_saldo view with joins. ParentPortal currently uses MOCK data. Modal pattern: component receives onClose and onGuardado callbacks. Lucide-react for icons. Color scheme: blue-900 primary, yellow-500 accent, slate for neutrals.",
+  "relevant_files": [
+    "src/types/index.ts",
+    "src/components/admin/AdminSidebar.tsx",
+    "src/pages/AdminDashboard.tsx",
+    "src/pages/admin/CarteraSection.tsx",
+    "src/pages/admin/ResumenSection.tsx",
+    "src/pages/ParentPortal.tsx",
+    "src/hooks/useCatalogos.ts",
+    "src/lib/supabaseClient.ts",
+    "src/lib/format.ts",
+    "src/lib/cargos.ts",
+    "src/components/admin/NuevoCargoModal.tsx",
+    "src/components/admin/AbonarModal.tsx",
+    "src/components/admin/MetricCard.tsx",
+    "src/components/EstadoBadge.tsx",
+    "schema.sql",
+    "package.json"
+  ],
+  "directory_structure": "src/pages/admin/ - admin sections. src/pages/ - top-level page components. src/components/admin/ - admin UI components. src/components/padre/ - parent portal components. src/components/ - shared components. src/hooks/ - custom hooks. src/lib/ - utilities and supabase clients. src/contexts/ - React contexts. src/types/ - TypeScript types."
+}

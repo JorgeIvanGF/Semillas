@@ -87,6 +87,17 @@ export default function ConsolidadoIngresosSection() {
     return Array.from(set).sort();
   }, [abonos]);
 
+  // Detect items falling into "Otro" bucket (indicates missing nested data)
+  const tieneOtro = useMemo(() => {
+    const count = abonos.filter((a) => !a.cargo?.concepto?.nombre).length;
+    if (count > 0) {
+      console.warn(
+        `[ConsolidadoIngresos] ${count} abono(s) sin concepto asociado (agrupados como "Otro"). Verifique que las relaciones cargo->concepto esten correctas.`
+      );
+    }
+    return count;
+  }, [abonos]);
+
   // Datos para grafico mensual (barras agrupadas por concepto)
   const datosMensuales: DatosMensuales[] = useMemo(() => {
     const mapa = new Map<string, Record<string, number>>();
@@ -198,7 +209,14 @@ export default function ConsolidadoIngresosSection() {
           <p className="text-sm text-slate-400">No hay ingresos registrados en este periodo.</p>
         </div>
       ) : (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <>
+          {tieneOtro > 0 && (
+            <div className="rounded-xl bg-amber-50 border border-amber-200 text-amber-700 px-4 py-3 text-sm mb-4">
+              <strong>Nota:</strong> {tieneOtro} abono{tieneOtro > 1 ? 's' : ''} no tiene{tieneOtro === 1 ? '' : 'n'} concepto asociado y se agrupan como &quot;Otro&quot;.
+              Esto puede indicar un problema con las relaciones de datos.
+            </div>
+          )}
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           {vista === 'mensual' ? (
             <div>
               <h3 className="text-sm font-semibold text-blue-900 mb-4">Ingresos por mes y concepto</h3>
@@ -238,6 +256,7 @@ export default function ConsolidadoIngresosSection() {
             </div>
           )}
         </div>
+        </>
       )}
 
       {/* Tabla resumen por concepto */}
