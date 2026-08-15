@@ -38,31 +38,16 @@ CREATE POLICY "Admins can insert precio_historial"
   ON public.precio_historial
   FOR INSERT
   TO authenticated
-  WITH CHECK (
-    EXISTS (
-      SELECT 1 FROM public.perfiles
-      WHERE perfiles.id = auth.uid() AND perfiles.role = 'admin'
-    )
-  );
+  WITH CHECK (public.is_admin());
 
 CREATE POLICY "Admins can update precio_historial"
   ON public.precio_historial
   FOR UPDATE
   TO authenticated
-  USING (
-    EXISTS (
-      SELECT 1 FROM public.perfiles
-      WHERE perfiles.id = auth.uid() AND perfiles.role = 'admin'
-    )
-  );
+  USING (public.is_admin());
 
 CREATE POLICY "Admins can delete precio_historial"
   ON public.precio_historial
   FOR DELETE
   TO authenticated
-  USING (
-    EXISTS (
-      SELECT 1 FROM public.perfiles
-      WHERE perfiles.id = auth.uid() AND perfiles.role = 'admin'
-    )
-  );
+  USING (public.is_admin());
