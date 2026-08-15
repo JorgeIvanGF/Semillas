@@ -2,7 +2,7 @@
   "id": "FEAT-004",
   "type": "fix",
   "description": "Address all 6 code review issues: (1) Add error state/feedback for non-atomic extracurricular creation in PreciosSection, (2) Surface Supabase errors in PreciosSection, (3) Remove hijoSeleccionadoId from cargarHijos dependency array in ParentPortal, (4) Add null-safety warning in ConsolidadoIngresosSection for 'Otro' bucket, (5) Add explicit acudiente_id filter in ParentPortal as defense in depth, (6) Use date-based periodo for extracurricular cargos. Additionally, make ParentPortal group by fecha_vencimiento month (consistent with admin FichaCarteraSection) instead of grouping by periodo.",
-  "status": "in_progress",
+  "status": "completed",
   "steps": [
     "PreciosSection.tsx: Add error state. Surface errors from guardarPrecio, crearExtracurricular, cargarEstudiantes, and cargarExtracurriculares to the user via an error banner.",
     "PreciosSection.tsx: In crearExtracurricular, use the month from extraFecha (fecha_vencimiento) as the periodo instead of hardcoded 'anual'.",
@@ -23,5 +23,5 @@
     "Read all modified files and verify changes are correct, no unused variables, consistent with strict TS"
   ],
   "blocked_reason": null,
-  "findings": null
+  "findings": "All 6 review issues addressed plus grouping consistency fix. npm registry blocked so verification done by code review. Key changes: (1) PreciosSection now has error state surfaced via red banner with dismiss button, (2) extracurricular cargos use extraFecha.slice(0,7) as periodo instead of 'anual', (3) ParentPortal cargarHijos depends only on session?.user?.id, (4) explicit acudiente_id filter added using session.user.id, (5) ParentPortal Ficha de Cartera now groups by fecha_vencimiento.slice(0,7) with month labels matching admin FichaCarteraSection, (6) ConsolidadoIngresosSection logs a console.warn and shows amber note when abonos lack concepto data."
 }
