@@ -1,0 +1,19 @@
+{
+  "id": "FEAT-001",
+  "type": "chore",
+  "description": "Add recharts dependency to package.json manually (npm registry is blocked in sandbox). Verify the existing codebase has no obvious issues by reading key files.",
+  "status": "completed",
+  "steps": [
+    "Edit /projects/sandbox/Semillas/package.json to add 'recharts': '^2.12.0' to the dependencies section (after lucide-react alphabetically)",
+    "Read back the package.json to confirm the edit is correct JSON"
+  ],
+  "acceptance_criteria": [
+    "recharts ^2.12.0 is listed in package.json dependencies",
+    "package.json is valid JSON"
+  ],
+  "verification": [
+    "Read package.json and confirm recharts is in dependencies"
+  ],
+  "blocked_reason": null,
+  "findings": "Added recharts ^2.12.0 to package.json dependencies. npm install cannot be run due to blocked registry (proxy 403). Node.js also has a proxy-bootstrap issue in this sandbox. The dependency entry is correctly placed in valid JSON."
+}
