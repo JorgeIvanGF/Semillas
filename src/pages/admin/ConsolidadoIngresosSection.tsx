@@ -48,6 +48,7 @@ export default function ConsolidadoIngresosSection() {
   const [abonos, setAbonos] = useState<AbonoConCargo[]>([]);
   const [cargando, setCargando] = useState(true);
   const [vista, setVista] = useState<VistaGrafico>('mensual');
+  const [error, setError] = useState<string | null>(null);
 
   const cargarAbonos = useCallback(async () => {
     setCargando(true);
@@ -57,13 +58,14 @@ export default function ConsolidadoIngresosSection() {
     const ultimoDia = new Date(anioH, mesH, 0).getDate();
     const fechaHasta = `${hasta}-${String(ultimoDia).padStart(2, '0')}`;
 
-    const { data } = await supabase
+    const { data, error: err } = await supabase
       .from('abonos')
       .select('id, monto, fecha_abono, cargo:cargos(concepto:conceptos_cobro(id, nombre))')
       .gte('fecha_abono', fechaDesde)
       .lte('fecha_abono', fechaHasta)
       .order('fecha_abono', { ascending: true });
 
+    if (err) { setError(err.message); setCargando(false); return; }
     if (data) setAbonos(data as unknown as AbonoConCargo[]);
     setCargando(false);
   }, [desde, hasta]);
@@ -176,6 +178,11 @@ export default function ConsolidadoIngresosSection() {
         <MetricCard label="Cantidad de abonos" value={String(totalAbonos)} icon={Hash} tone="yellow" />
         <MetricCard label="Promedio por abono" value={formatCOP(promedioAbono)} icon={DollarSign} tone="emerald" />
       </div>
+
+      {/* Error banner */}
+      {error && (
+        <div className="rounded-xl bg-red-50 text-red-700 px-4 py-3 text-sm mb-4">{error}</div>
+      )}
 
       {/* Selector de vista */}
       <div className="flex items-center gap-2 mb-5">

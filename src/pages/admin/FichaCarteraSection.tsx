@@ -24,15 +24,17 @@ export default function FichaCarteraSection({ grados }: FichaCarteraSectionProps
   const [seleccionado, setSeleccionado] = useState<Estudiante | null>(null);
   const [cargos, setCargos] = useState<Cargo[]>([]);
   const [cargandoCargos, setCargandoCargos] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   // Cargar estudiantes activos
   useEffect(() => {
     const cargar = async () => {
-      const { data } = await supabase
+      const { data, error: err } = await supabase
         .from('estudiantes')
         .select('*, grado:grados(*)')
         .eq('activo', true)
         .order('nombre_completo');
+      if (err) { setError(err.message); return; }
       if (data) setEstudiantes(data as Estudiante[]);
     };
     cargar();
@@ -41,12 +43,13 @@ export default function FichaCarteraSection({ grados }: FichaCarteraSectionProps
   // Cargar cargos cuando se selecciona un estudiante
   const cargarFicha = useCallback(async (estudianteId: string) => {
     setCargandoCargos(true);
-    const { data } = await supabase
+    const { data, error: err } = await supabase
       .from('vw_cargos_saldo')
       .select('*, concepto:conceptos_cobro(*), abonos(*)')
       .eq('estudiante_id', estudianteId)
       .order('fecha_vencimiento', { ascending: false });
 
+    if (err) { setError(err.message); setCargandoCargos(false); return; }
     if (data) setCargos(data as Cargo[]);
     setCargandoCargos(false);
   }, []);
@@ -106,6 +109,11 @@ export default function FichaCarteraSection({ grados }: FichaCarteraSectionProps
           Historial completo de cobros, pagos y saldos por estudiante
         </p>
       </div>
+
+      {/* Error banner */}
+      {error && (
+        <div className="rounded-xl bg-red-50 text-red-700 px-4 py-3 text-sm mb-4">{error}</div>
+      )}
 
       {/* Selector de estudiante */}
       {!seleccionado ? (

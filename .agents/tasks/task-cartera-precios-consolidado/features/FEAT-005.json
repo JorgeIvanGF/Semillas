@@ -1,0 +1,24 @@
+{
+  "id": "FEAT-005",
+  "type": "fix",
+  "description": "Address v2 code review: add error handling to FichaCarteraSection and ConsolidadoIngresosSection (matching PreciosSection pattern)",
+  "status": "in_progress",
+  "steps": [
+    "FichaCarteraSection.tsx: Add const [error, setError] = useState<string | null>(null) state",
+    "FichaCarteraSection.tsx: Destructure { data, error: err } in cargar() and cargarFicha(), call setError(err.message) on failure",
+    "FichaCarteraSection.tsx: Render error banner before student list/ficha",
+    "ConsolidadoIngresosSection.tsx: Add const [error, setError] = useState<string | null>(null) state",
+    "ConsolidadoIngresosSection.tsx: Destructure { data, error: err } in cargarAbonos(), call setError(err.message) on failure",
+    "ConsolidadoIngresosSection.tsx: Render error banner below metric cards"
+  ],
+  "acceptance_criteria": [
+    "FichaCarteraSection surfaces Supabase errors in both cargar() and cargarFicha() via a visible red banner",
+    "ConsolidadoIngresosSection surfaces Supabase errors in cargarAbonos() via a visible red banner",
+    "Error banners match the pattern from PreciosSection (rounded-xl bg-red-50 text-red-700)"
+  ],
+  "verification": [
+    "Read both modified files and verify error handling is consistent with PreciosSection pattern"
+  ],
+  "blocked_reason": null,
+  "findings": null
+}
