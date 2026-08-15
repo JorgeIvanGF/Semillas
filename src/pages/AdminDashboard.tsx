@@ -4,6 +4,9 @@ import ResumenSection from './admin/ResumenSection';
 import EstudiantesSection from './admin/EstudiantesSection';
 import CarteraSection from './admin/CarteraSection';
 import MaterialesSection from './admin/MaterialesSection';
+import PreciosSection from './admin/PreciosSection';
+import FichaCarteraSection from './admin/FichaCarteraSection';
+import ConsolidadoIngresosSection from './admin/ConsolidadoIngresosSection';
 import { useCatalogos } from '../hooks/useCatalogos';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -34,6 +37,9 @@ export default function AdminDashboard() {
             {seccionActiva === 'estudiantes' && <EstudiantesSection grados={grados} conceptos={conceptos} />}
             {seccionActiva === 'cartera' && <CarteraSection grados={grados} />}
             {seccionActiva === 'materiales' && <MaterialesSection grados={grados} />}
+            {seccionActiva === 'precios' && <PreciosSection conceptos={conceptos} />}
+            {seccionActiva === 'ficha_cartera' && <FichaCarteraSection grados={grados} />}
+            {seccionActiva === 'consolidado' && <ConsolidadoIngresosSection />}
           </>
         )}
       </main>
